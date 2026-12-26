@@ -1,0 +1,28 @@
+# Single-fountain outage audit
+
+## Use and prior methods
+
+Walk organisers may want to check critical water points before an event. This need is a design hypothesis. No interviews or field inspections were conducted. [Turf nearestPointOnLine](https://turfjs.org/docs/api/nearestPointOnLine) and [PostGIS ST_LineLocatePoint](https://postgis.net/docs/ST_LineLocatePoint.html) locate a nearest point. A walk can enter the same radius repeatedly. GIS users can buffer points and intersect individual segments, taking care with traversal order and curved boundaries. The contribution here is a small, offline workflow that preserves every traversal and scores every individual loss in a single sweep. No claim of a new geometric primitive.
+
+## Method
+
+1. engine.mjs maps longitude and latitude differences in radians to metres with spherical radius 6,371,008.8 m. Easting uses the cosine of the first latitude. All comparisons use this plane. geometry.mjs indexes cumulative distances and inverts the same transform for GeoJSON.
+2. For each line segment and candidate site, project the centre onto its supporting line at distance t from the start. If perpendicular distance h is below radius r, intersect [t − √((r−h)(r+h)), t + √((r−h)(r+h))] with the finite segment. Add the segment's starting distance to each endpoint. Discard isolated tangencies. Coincident endpoints within 1e−8 m are grouped and a floating point guard suppresses near-tangent noise. Ill-conditioned inputs near those thresholds can change topology. These are numerical calculations.
+3. Sweep sorted events. Runs with zero active IDs are gaps. Those with two or more survive every single closure. A run with one ID contributes exactly its length to that site's loss. Expand each such run by its adjacent baseline gaps. When another run of the same ID starts exactly at the previous expanded end, join the two candidates. Every newly uncovered connected component consists only of these runs and intervening gaps. Retain the larger of the original longest gap and the longest joined candidate for each asset.
+4. For S segments, P assets and E interval endpoints, time is O(SP + E log E + P log P) with expected constant-time map operations. Space is O(S + P + E). The UI recomputes one selected closure to show its actual intervals and change in backup coverage.
+
+## Evidence
+
+The [snapshot](DATA.md) supplies 1,362, 1,048 and 503 vertices in sections A, B and C. Both methods received the same projected walk, 338 sites and each radius from 40 through 150 m at 10 m steps. One JavaScript thread per method. The baseline classifies the midpoint of each 25 m bin, giving the shorter final bin its actual length. It evaluates all single closures too. This comparison measures discretisation, not physical truth or superiority to GIS software.
+
+- In 8 of 36 settings sampling counted fewer gaps. Worst absolute differences were 47.50 m of covered length and 49.74 m of longest gap. At A, 110 m, sampling reported full coverage while the continuous calculation found a 10.24 m gap.
+- Four first-ranked IDs differed. Two reflect tied sampled losses, one has zero sampled loss for all sites, and one is a strict reversal. At B, 90 m, the largest loss is 148.40 m at #1608263, whereas sampling places #1749938 first.
+- A at 80 m, 8 warmups then 30 runs on Node 24.22.3, Linux x64, AMD EPYC 9V74. Recorded median / p95 in ms were 1.37 / 3.62 continuous and 0.18 / 2.41 sampled. The sampled method was faster. Timings exclude file parsing, projection and rendering. [All measurements](results.json).
+- Independent numerical bisection and midpoint classification after each removal checked 11 analytical cases, 600 seeded small walks and their reversals with 2,636 site removals per direction. Tolerance 1e−6 m applies only to solver agreement. A replayed line exposed incorrect gap joining (140 vs 200 m) and an oblique tangent once split a gap. Both are now regression cases. The tests reject a deliberately wrong longest gap and duplicate IDs. Direct removal and full recomputation also checked all 150 contributing site/scenario combinations on the real input.
+- Browser regression covers English and Chinese at 1280 and 390 CSS pixels, asset requests, keyboard, closure, gap inspection, radius, file input, JSON and GeoJSON download, reload, console and selected axe WCAG rules. A folded path with 450 near-tangent sites and one central asset can expand to 180,001 spans on closure. The test checks refusal before SVG rendering. Browser emulation cannot establish physical mobile or full assistive technology support.
+
+## Bounds
+
+All lengths refer to the supplied geometry. Distinct IDs at one location count as backups even if they share a supply. A loop is cut at its supplied start. The map can superimpose retraced segments and nearby markers. Use the strip or exported intervals. No route optimisation, demand estimates, hydraulic model, uncertainty model or simultaneous outages. Projection error grows with area and latitude. No ellipsoidal or accessibility guarantee. Inputs crossing the antimeridian are unsupported.
+
+File limit 2,000,000 bytes. Latitude within ±80°, all positions within 25 km of the start in this projection. Radius 0.01–5,000 m in the CLI, 10–250 m in the app. Up to 20,000 points, 5,000 sites, 5 million point-site pairs and 200,000 intersecting segment-site intervals. Up to 500 km of path. Consecutive duplicates are skipped. Positive segment lengths below 1e−8 m are rejected. The map allows at most 10,000 points, 1,000 sites, one million pairs, 3,000 spans and requires at least 1 m of path. For larger cases use the CLI within its limits. Treat results near a threshold as sensitive to coordinate quality.

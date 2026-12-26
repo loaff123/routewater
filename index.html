@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>Routewater · Walk coverage</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 1 Q30 16 30 22 A14 14 0 0 1 2 22 Q2 16 16 1" fill="#96ebcf"/><path d="M5 22q5 -7 11 0t11 0" stroke="#123d40" fill="none" stroke-width="3"/></svg>Routewater</div>
+  <button id="language">简体中文</button>
+</div></header>
+<main class="wrap">
+  <div class="intro"><div><small data-k="kicker"></small><h1 data-k="title"></h1><p data-k="lead"></p></div>
+  <button id="download" data-k="download"></button></div>
+  <div class="controls">
+    <label><span data-k="walk"></span><select id="walk"></select></label>
+    <label><span data-k="radius"></span><b id="metres"></b><input type="range" id="radius" min="10" max="250" step="5" value="80"></label>
+    <button id="upload" data-k="upload"></button><input type="file" hidden id="file" accept=".json,application/json">
+  </div>
+  <p role="alert" id="error"></p>
+  <section class="stats" aria-live="polite">
+    <div><span data-k="distance"></span><strong id="distance"></strong></div>
+    <div><span data-k="cover"></span><strong id="cover"></strong></div>
+    <div><span data-k="backup"></span><strong id="backup"></strong></div>
+    <div><span data-k="long"></span><strong id="long"></strong></div>
+  </section>
+  <div class="grid">
+    <section class="map">
+      <div class="legend"><span data-k="gap"></span><span data-k="one"></span><span data-k="many"></span><span data-k="site"></span></div>
+      <svg id="plot" viewBox="0 0 640 370" role="img"></svg>
+      <div class="track">
+        <label for="cursor" data-k="trace"></label><output for="cursor" id="point"></output>
+        <svg id="strip" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <input type="range" min="0" max="1000" value="500" id="cursor">
+      </div>
+    </section>
+    <section class="side">
+      <small data-k="what"></small><h2 data-k="closure"></h2>
+      <p data-k="rank"></p>
+      <div id="choices"></div>
+      <p id="impact" role="status"></p>
+      <hr>
+      <h2 data-k="inspect"></h2>
+      <div id="gaps"></div>
+      <button id="geo" data-k="geo"></button>
+    </section>
+  </div>
+  <details><summary data-k="notes"></summary>
+    <p data-k="method"></p><p data-k="input"></p><button id="example" data-k="example"></button>
+  </details>
+  <footer><span data-k="credit"></span> <a href="https://data.melbourne.vic.gov.au/explore/dataset/self-guided-walks/">Self Guided Walks</a> ·
+  <a href="https://data.melbourne.vic.gov.au/explore/dataset/drinking-fountains/">Drinking fountains</a> ·
+  <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</main>
+</body></html>
