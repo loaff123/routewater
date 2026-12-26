@@ -1,5 +1,7 @@
 # Routewater
 
+[Open the interactive walk audit · 打开交互演示](https://loaff123.github.io/routewater/)
+
 On a 536 m section of a Melbourne walk, a check every 25 m misses a 10.24 m stretch outside a 110 m fountain radius. Routewater measures continuous stretches along the supplied line. A walk leader can see which fountain to check first, try one closure at a time and export gaps for a field visit.
 
 **This measures proximity only.** A nearby tap can be broken, behind a fence or on the other side of a road. Verify access and bring water. The example uses three separate walk fragments and a static directory, without live status.
